@@ -10,7 +10,7 @@ import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
 import { LoginLink } from "@/components/LoginLink";
 import { SiteTracker } from "@/components/SiteTracker";
 import { NavigationProgress } from "@/components/NavigationProgress";
-import { SectionLink } from "@/components/SectionLink";
+import { SectionNav } from "@/components/SectionNav";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Turkish needs latin-ext (ş, ğ, ı, İ).
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 /** Wordmark: "Yomiba" (読み場, "a place to read") with a hanko seal. */
 function Logo() {
   return (
-    <Link href="/" className="group flex min-h-11 items-center gap-2.5" aria-label="Yomiba ana sayfa">
+    <Link href="/" className="group flex min-h-11 items-center gap-1.5 min-[400px]:gap-2.5" aria-label="Yomiba ana sayfa">
       <span
         aria-hidden
         className="grid size-8 -rotate-3 place-items-center rounded-[6px] bg-accent font-display text-[17px] leading-none font-bold text-on-accent shadow-[inset_0_0_0_1.5px_rgb(255_253_248/0.5)] transition-transform duration-300 group-hover:rotate-0"
@@ -51,18 +51,12 @@ function Logo() {
         読
       </span>
       {/* Under 360px the seal alone carries the brand, so the header fits. */}
-      <span className="font-display text-[1.45rem] leading-none font-semibold tracking-tight text-ink max-[359px]:sr-only">
+      <span className="font-display text-xl min-[400px]:text-[1.45rem] leading-none font-semibold tracking-tight text-ink max-[359px]:sr-only">
         yomiba
       </span>
     </Link>
   );
 }
-
-const SECTIONS = [
-  { href: "/#indirimler", label: "İndirimler", short: "İndirimler" },
-  { href: "/#yeni", label: "Yeni çıkanlar", short: "Yeni" },
-  { href: "/#populer", label: "Popüler", short: "Popüler" },
-] as const;
 
 /** Crawlable links to every list page, on every page. */
 const FOOTER_LINKS = [
@@ -70,7 +64,7 @@ const FOOTER_LINKS = [
   { href: "/one-shot", label: "One shot" },
   { href: "/takvim", label: "Yayın takvimi" },
   { href: "/indirimler", label: "İndirimler" },
-  { href: "/tekrar-stokta", label: "Tekrar stokta" },
+  { href: "/tekrar-stokta", label: "Yeniden stokta" },
 ];
 
 export default async function RootLayout({
@@ -95,23 +89,11 @@ export default async function RootLayout({
           İçeriğe geç
         </a>
         <header className="sticky top-0 z-40 border-b border-line bg-paper md:bg-paper/85 md:backdrop-blur-md">
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-1 px-3 sm:px-6 lg:flex-nowrap lg:gap-x-4">
             <Logo />
-            <nav aria-label="Bölümler" className="hidden items-center gap-5 text-sm md:flex">
-              <SearchDialogButton className={`${navLink} inline-flex items-center gap-1.5`} />
-              {SECTIONS.map((s) => (
-                <SectionLink key={s.href} href={s.href} className={navLink}>
-                  {s.label}
-                </SectionLink>
-              ))}
-              <Link href="/one-shot" className={navLink}>
-                One shot
-              </Link>
-              <Link href="/seriler" className={navLink}>
-                Tüm seriler
-              </Link>
-            </nav>
-            <nav aria-label="Hesap" className="flex items-center gap-1.5 text-sm sm:gap-3">
+            <SectionNav />
+            <nav aria-label="Hesap" className="flex items-center gap-0 text-sm max-[399px]:[&>button]:w-10 sm:gap-1">
+              <SearchDialogButton className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[0px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink [&_svg]:size-5" />
               <ThemeToggle />
               {user?.role === "ADMIN" && (
                 <Link href="/admin" className={`${navLink} hidden lg:inline`}>
@@ -131,12 +113,12 @@ export default async function RootLayout({
                 </>
               ) : (
                 <>
-                  <LoginLink className={`${navLink} min-h-11 inline-flex items-center`}>
+                  <LoginLink className={`${navLink} mr-1 min-h-11 inline-flex items-center sm:mr-2`}>
                     Giriş yap
                   </LoginLink>
                   <LoginLink
                     to="/register"
-                    className="inline-flex min-h-11 items-center rounded-lg bg-ink px-3.5 font-semibold text-paper transition-colors hover:bg-accent"
+                    className="inline-flex min-h-9 items-center rounded-md bg-ink px-2.5 font-semibold text-paper sm:px-3.5 transition-colors hover:bg-accent"
                   >
                     Kayıt ol
                   </LoginLink>
@@ -144,26 +126,6 @@ export default async function RootLayout({
               )}
             </nav>
           </div>
-          {/* Small screens: the section links get their own quiet row. */}
-          <nav aria-label="Bölümler" className="border-t border-line md:hidden">
-            <ul className="mx-auto flex max-w-6xl justify-between gap-3 overflow-x-auto px-4 text-[0.95rem]">
-              <li>
-                <SearchDialogButton className="inline-flex min-h-11 items-center gap-1.5 px-1 text-ink-2 hover:text-accent" />
-              </li>
-              {SECTIONS.map((s) => (
-                <li key={s.href}>
-                  <SectionLink href={s.href} className="inline-flex min-h-11 items-center px-1 whitespace-nowrap text-ink-2 hover:text-accent">
-                    {s.short}
-                  </SectionLink>
-                </li>
-              ))}
-              <li>
-                <Link href="/one-shot" className="inline-flex min-h-11 items-center px-1 whitespace-nowrap text-ink-2 hover:text-accent">
-                  One shot
-                </Link>
-              </li>
-            </ul>
-          </nav>
         </header>
 
         <main id="icerik" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
@@ -174,8 +136,7 @@ export default async function RootLayout({
           <div className="mx-auto max-w-6xl space-y-3 px-4 py-10 sm:px-6">
             <Logo />
             <p className="max-w-sm text-sm text-muted">
-              Türkiye&apos;de çıkan mangaların fiyatlarını kitapçılardan toplayıp yan yana koyar.
-              Koleksiyonunu ve istek listeni de burada tutabilirsin.
+              Yomiba’da elindeki mangaları işaretleyebilir, eksik ciltlerin fiyatlarını karşılaştırabilirsin.
             </p>
             <nav aria-label="Site" className="pt-2">
               <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -189,7 +150,7 @@ export default async function RootLayout({
               </ul>
             </nav>
             <p className="text-xs text-faint">
-              Fiyatlar mağazaların kamuya açık sayfalarından toplanır ve gecikmeli olabilir.
+              Fiyatları kitapçıların sitelerinden alıyoruz. Sipariş vermeden önce son fiyatı ve kargo ücretini kontrol et.
             </p>
           </div>
         </footer>

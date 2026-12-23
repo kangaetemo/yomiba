@@ -43,7 +43,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="space-y-16 sm:space-y-20">
+    <div className="space-y-9 sm:space-y-12">
       <HomeHero feed={feed} signedIn={Boolean(user)} />
       {feed && <PopularSeries series={feed.popular_series.slice(0, SHELF_SIZE)} />}
       <HotDeals drops={drops} windowDays={DEAL_WINDOW_DAYS} />

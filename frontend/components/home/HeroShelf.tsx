@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * HeroShelf: three covers fanned out; the price card follows the cover in
+ * HeroShelf: three covers fanned out; the caption follows the cover in
  * front. Tapping a cover at the side brings it to the front (its volume count
- * and price show up in the card); only the front cover, or the card, opens
+ * and price show up in the caption); only the front cover, or the caption, opens
  * the series, so the page never navigates by accident.
  *
  * With reduced motion the global CSS cancels the slide, so the two covers
- * that swapped places and the price card fade in at their new spots instead.
+ * that swapped places and the caption fade in at their new spots instead.
  */
 
 import Link from "next/link";
@@ -18,7 +18,7 @@ import { HERO_HISTORY_COOKIE, nextHeroHistory, parseHeroHistory } from "@/lib/he
 import type { PopularSeries } from "@/types";
 
 // Slot positions by order: [front, left, right]. Everything is a share of
-// the stage, so the same fan fills a phone screen and the desktop column.
+// the stage, so the same fan fills the compact desktop column.
 const SLOTS = [
   "z-20 -translate-x-1/2 translate-y-0 scale-100 rotate-0",
   "z-10 -translate-x-[118%] translate-y-0 scale-[0.818] -rotate-[8deg] opacity-90 hover:opacity-100",
@@ -67,7 +67,7 @@ export function HeroShelf({ series }: { series: PopularSeries[] }) {
   }
 
   return (
-    <div className="relative mx-auto aspect-[10/9] w-full max-w-[22rem] sm:max-w-md lg:max-w-[32rem]">
+    <div className="relative mx-auto hidden h-40 w-48 md:block">
       <div
         aria-hidden
         className="screentone absolute inset-[4%] rounded-[2rem] opacity-70 [mask-image:radial-gradient(closest-side,black,transparent)]"
@@ -83,7 +83,7 @@ export function HeroShelf({ series }: { series: PopularSeries[] }) {
               if (el) covers.current.set(i, el);
               else covers.current.delete(i);
             }}
-            className={`absolute top-[3%] left-1/2 w-[44%] transition-[translate,scale,rotate,opacity] duration-300 ease-out ${SLOTS[slot]}`}
+            className={`absolute top-0 left-1/2 w-[44%] transition-[translate,scale,rotate,opacity] duration-300 ease-out ${SLOTS[slot]}`}
           >
             <Cover url={s.cover_url} alt="" eager={slot === 0} className="w-full" />
             {slot === 0 ? (
@@ -103,19 +103,14 @@ export function HeroShelf({ series }: { series: PopularSeries[] }) {
         <Link
           ref={card}
           href={seriesHref(front)}
-          className="absolute bottom-0 left-1/2 z-30 w-[72%] max-w-72 -translate-x-1/2 rounded-xl border border-line bg-surface p-3.5 shadow-lift transition-colors hover:border-line-strong md:bg-surface/95 md:backdrop-blur"
+          className="absolute bottom-0 left-1/2 flex min-h-7 w-56 -translate-x-1/2 items-baseline justify-center gap-2 text-sm text-ink hover:text-accent lg:w-72"
         >
-          <p className="truncate font-display text-base text-ink">{front.title}</p>
-          <div className="mt-1 flex items-baseline justify-between gap-3">
-            <span className="text-xs text-muted">
-              {front.volume_count} cilt
-            </span>
-            <span className="tabular text-sm font-bold text-ink">
-              {formatTL(front.lowest_price)}
-              <span className="font-normal text-muted">&apos;den</span>
-            </span>
-          </div>
-          <p className="mt-2 text-xs font-semibold text-accent">Seriyi gör →</p>
+          <span className="truncate font-display font-semibold">{front.title}</span>
+          <span className="sr-only">{front.volume_count} cilt</span>
+          <span className="tabular shrink-0 text-xs text-muted">
+            En düşük <strong className="text-ink">{formatTL(front.lowest_price)}</strong>
+          </span>
+          <span aria-hidden className="text-accent">→</span>
         </Link>
       )}
     </div>

@@ -1,95 +1,31 @@
 import Link from "next/link";
-import { Badge, SectionHeading } from "@/components/ui";
 
-const STEPS = [
-  {
-    no: "一",
-    title: "Ara",
-    text: "Seriyi Türkçe ya da orijinal adıyla ara. Aynı serinin farklı yayınevlerinden çıkan baskıları ayrı ayrı listelenir.",
-  },
-  {
-    no: "二",
-    title: "Karşılaştır",
-    text: "Her cildin mağaza fiyatları yan yana durur. Stokta olanlar üstte, en ucuzu işaretli.",
-  },
-  {
-    no: "三",
-    title: "Takip et",
-    text: "Elindeki ciltleri “Bende var” diye işaretle, almak istediklerini istek listene ekle.",
-  },
-];
-
-/** "How it works" + the price-alert mini feature + the membership CTA. */
 export function HowItWorks({ signedIn }: { signedIn: boolean }) {
   return (
-    <section aria-labelledby="nasil-title" className="space-y-8">
-      <SectionHeading id="nasil-title" folio="07" eyebrow="Yomiba nasıl çalışır?" title="Üç adımda en ucuz cilt" />
-
-      <ol className="grid gap-6 sm:grid-cols-3">
-        {STEPS.map((s) => (
-          <li key={s.title} className="space-y-2">
-            <span aria-hidden className="font-display text-3xl text-accent">
-              {s.no}
-            </span>
-            <h3 className="text-xl font-semibold text-ink">{s.title}</h3>
-            <p className="text-sm leading-relaxed text-muted">{s.text}</p>
-          </li>
-        ))}
-      </ol>
-
-      <div className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-card md:grid-cols-[1.3fr_1fr]">
-        <div className="space-y-4 p-6 sm:p-8">
-          <p className="eyebrow">Fiyat alarmı</p>
-          <h3 className="text-2xl font-semibold text-ink sm:text-3xl">Fiyat düşünce haber al.</h3>
-          <p className="max-w-lg text-sm leading-relaxed text-muted sm:text-base">
-            Bir cilde hedef fiyat koy. Stokta olan bir mağazada fiyat o seviyeye inince sana e-posta
-            göndeririz. Fiyat çıkıp yeniden inerse yine yazarız.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-1">
-            <Link
-              href={signedIn ? "/collection" : "/register"}
-              className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 font-semibold text-paper transition-colors hover:bg-accent"
-            >
-              {signedIn ? "Koleksiyonuna git" : "Ücretsiz hesap oluştur"}
-            </Link>
-            {!signedIn && (
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center rounded-xl px-2 font-semibold text-ink-2 hover:text-accent"
-              >
-                Zaten üyeyim
-              </Link>
-            )}
-          </div>
+    <section aria-labelledby="nasil-title">
+      <div className="rule" aria-hidden />
+      <h2 id="nasil-title" className="mt-4 font-semibold text-ink text-[clamp(1.25rem,5.7vw,1.875rem)]">
+        Yomiba nasıl çalışıyor?
+      </h2>
+      <div className="mt-5 grid gap-6 text-[0.96rem] leading-relaxed text-ink-2 sm:grid-cols-3 sm:gap-10">
+        <div>
+          <h3 className="mb-1 font-semibold text-lg text-ink">“Şu cilt bende var mıydı?”</h3>
+          <p>Elindeki ciltleri “Bende var” diye işaretle. Kitapçıda bir an tereddüt edersen telefonundan koleksiyonuna bakabilirsin.</p>
         </div>
-        {/* A labelled sample of the alert panel, not real data. */}
-        <div className="screentone relative flex items-center justify-center border-t border-line p-6 md:border-t-0 md:border-l">
-          <figure className="w-full max-w-xs rounded-xl border border-line bg-surface p-4 shadow-lift">
-            <figcaption className="mb-3 flex items-center justify-between">
-              <span className="eyebrow">Örnek</span>
-              <Badge tone="alert" dot>
-                Alarm kuruldu
-              </Badge>
-            </figcaption>
-            <p className="text-sm text-muted">Hedef fiyat</p>
-            <p className="tabular font-sans text-3xl font-bold text-ink">150 ₺</p>
-            <div aria-hidden className="mt-4 flex h-12 items-end gap-1.5">
-              {[70, 64, 66, 58, 60, 52, 44].map((h, i) => (
-                <span
-                  key={i}
-                  className={`flex-1 rounded-sm ${i === 6 ? "bg-accent" : "bg-surface-3"}`}
-                  style={{ height: `${h}%` }}
-                />
-              ))}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Badge tone="wish">İstek listesinde</Badge>
-              <Badge tone="stock" dot>
-                Stokta
-              </Badge>
-            </div>
-          </figure>
+        <div>
+          <h3 className="mb-1 font-semibold text-lg text-ink">“7. cildi nerede bulurum?”</h3>
+          <p>Seriyi ara, 7. cildi aç. Hangi kitapçıda kaldığını ve kaç liraya satıldığını hemen görürsün.</p>
         </div>
+        <div>
+          <h3 className="mb-1 font-semibold text-lg text-ink">“150 liraya düşse alırım.”</h3>
+          <p>Fiyat alarmını 150 TL’ye kur. O fiyata ya da daha ucuza bulduğumuzda sana e-posta göndeririz.</p>
+        </div>
+      </div>
+      <div className="mt-6 flex items-center gap-6 text-sm font-semibold">
+        <Link href={signedIn ? "/collection" : "/register"} className="inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-paper hover:bg-accent">
+          {signedIn ? "Koleksiyonum" : "Ücretsiz üye ol"}
+        </Link>
+        {!signedIn && <Link href="/login" className="inline-flex min-h-11 items-center hover:text-accent">Giriş yap</Link>}
       </div>
     </section>
   );

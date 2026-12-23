@@ -1,6 +1,8 @@
+import { Shelf } from "./Shelf";
+import { ShelfBook } from "./ShelfBook";
 import Link from "next/link";
 import { DealSummary } from "@/components/DealSummary";
-import { Cover, SectionHeading, formatTL } from "@/components/ui";
+import { Cover, formatTL } from "@/components/ui";
 import { volumePath } from "@/lib/paths";
 import { serverDate } from "@/lib/time";
 import { volumeLabel } from "@/lib/volumeLabel";
@@ -17,16 +19,20 @@ export function HotDeals({ drops, windowDays }: { drops: PriceDrop[] | null; win
   if (drops === null) return null;
   const selected = drops.filter((d) => d.in_stock && d.significant);
   return (
-    <section id="indirimler" aria-labelledby="indirimler-title" className="scroll-mt-28 space-y-6">
-      <SectionHeading id="indirimler-title" folio="02" eyebrow="Fiyat takibi" title="Fiyatı düşenler"
-        lead={`Son ${windowDays} günde fiyatı, genelde satıldığı en düşük fiyatın en az %20 altına inen ciltler. En yeni düşüş en başta.`}
-        action={{ href: "/indirimler", label: "Tüm indirimler" }} />
-      {selected.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface/70 p-6 text-sm text-muted">
-          Son {windowDays} günde bu kadar düşen cilt olmadı. Daha küçük düşüşler tüm indirimler sayfasında.
-        </p>
-      ) : <DealGrid drops={selected} />}
-    </section>
+    <Shelf id="indirimler" title="Fiyatı düşenler"
+      note={`Son ${windowDays} günde en az %20 ucuzlayan ciltler.` + (selected.some((d) => d.reference_kind === "usual")
+        ? " Yıldızlı fiyatlar son 30 günde sık gördüğümüz en düşük tutarı gösteriyor."
+        : "")}
+      action={{ href: "/indirimler", label: "Tüm indirimler" }}
+      empty={!selected.length ? `Son ${windowDays} günde %20 indirim yakalayamadık. Daha küçük indirimlere de göz atabilirsin.` : undefined}>
+      {selected.map((d) => (
+        <ShelfBook key={d.volume_id} href={volumePath(d.series_slug, d.volume_number)}
+          title={d.series_title} cover={d.image_url}
+          detail={volumeLabel(d.volume_number) + " · " + d.store_name}
+          extra={timeAgo(d.changed_at)} price={d.new_price}
+          reference={d.old_price} usual={d.reference_kind === "usual"} />
+      ))}
+    </Shelf>
   );
 }
 

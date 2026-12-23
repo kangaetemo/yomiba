@@ -1,50 +1,36 @@
+import { Shelf } from "./Shelf";
+import { ShelfBook } from "./ShelfBook";
 import Link from "next/link";
 import { pickRandom } from "@/lib/random";
 import { seriesHref } from "@/lib/seriesIndex";
-import { Cover, SectionHeading, formatTL } from "@/components/ui";
+import { Cover, formatTL } from "@/components/ui";
 import type { PopularSeries as Series } from "@/types";
 
-/** Home shelves: popular series (readers' collection / wishlist interest
- * first, then how widely the series is in stock) and, as a separate section
- * below, one shots (a single volume, completed in Japan and Turkey). Both
- * lists are ranked server-side, see GET /home. */
-export function PopularSeries({ series }: { series: Series[] }) {
-  if (series.length === 0) return null;
+function seriesCard(s: Series, eager = false) {
   return (
-    <section id="populer" aria-labelledby="populer-title" className="scroll-mt-28 space-y-6">
-      <SectionHeading
-        id="populer-title"
-        folio="01"
-        eyebrow="Keşfet"
-        title="Popüler seriler"
-        action={{ href: "/seriler", label: "Tüm seriler" }}
-        lead="Kitapçıların çok satanlar listesine giren, yeni cildi çıkan ya da okurların takip ettiği seriler. Hepsinin şu an stokta cildi var."
-      />
-      <SeriesGrid series={series} />
-    </section>
+    <ShelfBook key={s.id} href={seriesHref(s)} title={s.title} cover={s.cover_url}
+      price={s.lowest_price} detail={s.volume_count + " cilt · " + s.publisher}
+      extra={s.author} eager={eager} />
   );
 }
 
-const ONE_SHOT_SHELF = 8;
+export function PopularSeries({ series }: { series: Series[] }) {
+  if (!series.length) return null;
+  return (
+    <Shelf id="populer" title="Popüler seriler" action={{ href: "/seriler", label: "Tüm seriler" }}>
+      {series.map((s, i) => seriesCard(s, i < 2))}
+    </Shelf>
+  );
+}
 
-/** A rotating handful of one shots that are in stock somewhere (sold-out
- * ones are not shown on the home page; the full list is on /one-shot). */
 export function OneShots({ series }: { series: Series[] }) {
   const buyable = series.filter((s) => s.in_stock_offers > 0 && s.lowest_price !== null);
-  if (buyable.length === 0) return null;
-  const shelf = pickRandom(buyable, ONE_SHOT_SHELF);
+  if (!buyable.length) return null;
   return (
-    <section id="one-shot" aria-labelledby="one-shot-title" className="scroll-mt-28 space-y-6">
-      <SectionHeading
-        id="one-shot-title"
-        folio="06"
-        eyebrow="Tek ciltlik hikâyeler"
-        title="One shot"
-        action={{ href: "/one-shot", label: "Tümünü göster" }}
-        lead="Japonya'da da Türkiye'de de tek ciltte tamamlanmış seriler."
-      />
-      <SeriesGrid series={shelf} />
-    </section>
+    <Shelf id="one-shot" title="Tek ciltlik hikâyeler" note="Devam cildini beklemek istemeyenlere."
+      action={{ href: "/one-shot", label: "Tümünü gör" }}>
+      {pickRandom(buyable, 8).map((s) => seriesCard(s))}
+    </Shelf>
   );
 }
 
