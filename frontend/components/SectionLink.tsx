@@ -15,10 +15,12 @@ import { usePathname } from "next/navigation";
 
 export function SectionLink({
   href,
+  current,
   className,
   children,
 }: {
   href: `/#${string}`;
+  current?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -26,6 +28,7 @@ export function SectionLink({
   return (
     <Link
       href={href}
+      aria-current={current ? "location" : undefined}
       className={className}
       onClick={(event) => {
         if (pathname !== "/") return;

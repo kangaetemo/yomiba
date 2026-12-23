@@ -44,7 +44,7 @@ export function SearchBar({
         name="q"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Seri ara: Berserk, Dragon Ball, Zom 100…"
+        placeholder="Seri adı yaz…"
         aria-label="Manga ara"
         autoComplete="off"
         autoFocus={autoFocus}
@@ -55,7 +55,7 @@ export function SearchBar({
         disabled={loading}
         className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-wait disabled:opacity-70 sm:px-5 sm:text-base"
       >
-        {loading ? "Aranıyor…" : "Manga ara"}
+        {loading ? "Aranıyor…" : "Ara"}
       </button>
     </form>
   );

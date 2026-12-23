@@ -21,41 +21,36 @@ export async function HomeHero({ feed, signedIn }: { feed: HomeFeed | null; sign
   const lead = shelf[0];
 
   return (
-    <section id="ara" aria-labelledby="hero-title" className="scroll-mt-28">
-      <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
-        <div className="space-y-6">
+    <section id="ara" aria-labelledby="hero-title" className="-mt-3 mb-5 scroll-mt-28 sm:mb-7">
+      <div className={lead ? "grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14" : ""}>
+        <div className="min-w-0">
           <h1
             id="hero-title"
-            className="text-[2.35rem] leading-[1.05] font-semibold text-ink sm:text-[3.4rem]"
+            className="mb-3 text-[clamp(1.25rem,6.2vw,2rem)] leading-tight font-semibold text-ink lg:text-[2.15rem]"
           >
-            Aynı cilt,{" "}
+            Hangi mangayı{" "}
             <em className="font-sans font-bold tracking-tight text-accent not-italic">
-              en uygun fiyat
+              arıyorsun?
             </em>
-            .
           </h1>
-          <p className="max-w-xl text-[1.05rem] leading-relaxed text-muted">
-            Bir cildin hangi kitapçıda kaça satıldığını yan yana gör, stokta olanı hemen bul. Üye olursan koleksiyonunu ve istek listeni burada tutabilir, fiyat düşünce haber alabilirsin.
-          </p>
 
           <SearchSection syncUrl />
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 text-sm sm:mt-3 sm:gap-x-6">
             <Link
               href="#indirimler"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 font-semibold text-ink shadow-card transition-colors hover:border-ink/40"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold text-ink transition-colors hover:text-accent"
             >
               <span aria-hidden className="size-2 rounded-full bg-accent" />
-              İndirimlere bak
+              Neler ucuzladı?
             </Link>
             <Link
               href={signedIn ? "/collection" : "/register"}
-              className="inline-flex min-h-11 items-center rounded-xl px-2 font-semibold text-ink-2 underline decoration-line-strong decoration-2 underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent"
+              className="inline-flex min-h-11 items-center font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
             >
-              {signedIn ? "Koleksiyonuna git" : "Koleksiyonunu oluştur"}
+              {signedIn ? "Koleksiyonum" : "Koleksiyon oluştur"}
             </Link>
           </div>
-
         </div>
 
         {lead && <HeroShelf key={shelf.map((s) => s.id).join("-")} series={shelf} />}

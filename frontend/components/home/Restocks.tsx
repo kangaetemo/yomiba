@@ -1,5 +1,7 @@
+import { Shelf } from "./Shelf";
+import { ShelfBook } from "./ShelfBook";
 import Link from "next/link";
-import { Badge, Cover, SectionHeading, formatTL, volumeTitle } from "@/components/ui";
+import { Badge, Cover, formatTL, volumeTitle } from "@/components/ui";
 import { volumePath } from "@/lib/paths";
 import { serverDate } from "@/lib/time";
 import type { Restock } from "@/types";
@@ -24,16 +26,19 @@ export function RestockShelf({ items, windowDays, minGapDays }: {
 }) {
   if (items === null) return null;
   return (
-    <section id="tekrar-stokta" aria-labelledby="tekrar-stokta-title" className="scroll-mt-28 space-y-6">
-      <SectionHeading id="tekrar-stokta-title" folio="03" eyebrow="Stok takibi" title="Tekrar stokta"
-        lead={`En az ${minGapDays} gün hiçbir mağazada bulunmayıp son ${windowDays} günde yeniden satışa çıkan ciltler.`}
-        action={{ href: "/tekrar-stokta", label: "Tümünü gör" }} />
-      {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface/70 p-6 text-sm text-muted">
-          Son {windowDays} günde tükenip geri gelen cilt olmadı. Beklediğin bir cilt varsa sayfasından stok alarmı kurabilirsin.
-        </p>
-      ) : <RestockGrid items={items} />}
-    </section>
+    <Shelf id="tekrar-stokta" title="Yeniden stokta"
+      note={minGapDays === 7 && windowDays === 7
+        ? "Bir süredir bulamadığın cilt burada olabilir."
+        : `En az ${minGapDays} gün aradan sonra son ${windowDays} günde raflara dönenler.`}
+      action={{ href: "/tekrar-stokta", label: "Tümünü gör" }}
+      empty={!items.length ? "Henüz geri dönen bir cilt yok. Aradığın cilde stok alarmı kurarsan gelince sana haber veririz." : undefined}>
+      {items.map((v) => (
+        <ShelfBook key={v.volume_id} href={volumePath(v.series_slug, v.volume_number)}
+          title={v.series_title} cover={v.cover_url} price={v.price}
+          detail={volumeTitle(v.volume_number, v.covers_from, v.covers_to) + " · " + (v.in_stock_count > 1 ? v.in_stock_count + " kitapçıda" : v.store_name || v.publisher)}
+          extra={v.out_days == null ? timeAgo(v.restocked_at) : v.out_days + " gün sonra döndü"} />
+      ))}
+    </Shelf>
   );
 }
 
